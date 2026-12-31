@@ -1,0 +1,86 @@
+name: Update release index
+on:
+  push:
+    paths: ['.github/workflows/releases.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: write
+concurrency: release-index
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: List releases and publisher downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          {
+            echo '# Sikarugir releases'
+            echo
+            echo 'Downloads from [Sikarugir-App](https://github.com/Sikarugir-App).'
+            echo
+            echo '[Latest stable Creator release](https://github.com/sikarugir/Sikarugir/releases/latest)'
+            for project in Creator Sikarugir; do
+              echo
+              echo "## $project"
+              echo
+              gh api --paginate "repos/Sikarugir-App/$project/releases?per_page=100" | jq -sr '
+                add | if length == 0 then "No published releases." else
+                sort_by(.published_at) | reverse | .[] |
+                "### \(.tag_name | @uri) · \(.published_at[:10])\(if .prerelease then " · Pre-release" else "" end)\n",
+                (.assets[] | select(.state=="uploaded") | "- [\(.name | @uri)](<\(.browser_download_url)>) · \(.size) bytes"),
+                "" end'
+            done
+          } > RELEASES.md
+          git add RELEASES.md
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update upstream release links'
+          git push origin HEAD:main
+      - name: Publish Creator download links in GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, re, subprocess
+          def releases(repo):
+              pages = subprocess.check_output(['gh','api','--paginate','--slurp',f'repos/{repo}/releases?per_page=100'])
+              return [r for page in json.loads(pages) for r in page]
+          dest = os.environ['GITHUB_REPOSITORY']
+          existing = {r['tag_name']:r for r in releases(dest)}
+          source = 'Sikarugir-App/Creator'
+          prefix = 'https://github.com/' + source + '/releases/download/'
+          marker = '<!-- upstream: Sikarugir-App/Creator -->'
+          for r in sorted(releases(source), key=lambda x:x['published_at'] or ''):
+              version = r['tag_name']
+              if r['draft'] or not re.fullmatch(r'[A-Za-z0-9_.+-]+', version):
+                  continue
+              tag = 'creator-' + version
+              old = existing.get(tag)
+              if old and marker not in (old['body'] or ''):
+                  continue
+              assets = [a for a in r['assets'] if a['state']=='uploaded' and a['browser_download_url'].startswith(prefix)]
+              if not assets:
+                  continue
+              product = 'Winery' if assets[0]['name'].lower().startswith('winery') else 'Creator'
+              lines = [marker, f"Published by Sikarugir-App on {r['published_at'][:10]}.", '']
+              for a in assets:
+                  name = re.sub(r'[^A-Za-z0-9._+-]', '_', a['name'])
+                  lines += [f"**[Download {name}](<{a['browser_download_url']}>)**", '']
+              lines += ['Use the download link above for the app. GitHub lists source archives under Assets.']
+              data = dict(name=f'{product} {version}', body='\n'.join(lines), prerelease=r['prerelease'])
+              if old and all(old[k]==v for k,v in data.items()):
+                  continue
+              url = f'repos/{dest}/releases'
+              if old:
+                  url += '/' + str(old['id'])
+              else:
+                  data.update(tag_name=tag, target_commitish='main')
+              subprocess.run(['gh','api',url,'-X','PATCH' if old else 'POST','--silent','--input','-'],input=json.dumps(data),text=True,check=True)
+              print('Published', tag)

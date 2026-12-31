@@ -1,88 +1,75 @@
-# Sikarugir
-A wrapper project that's the successor to Wineskin\
-This project supports *macOS 14.6* or later.
+<h1 align="center">Sikarugir for macOS</h1>
 
-<br>
+<p align="center">
+  Package a Windows app or game as a Mac application with a Wine wrapper.<br>
+  <strong>macOS 14.6 or later</strong> · Intel and Apple silicon
+</p>
 
-> [!CAUTION]
-> If you came here from https:\\\sikarugir.com scan your system for malware, that site is not affiliated, owned nor ran by the Sikarugir team!
+<p align="center">
+  <a href="https://github.com/sikarugir/Sikarugir/releases/latest"><img src="https://img.shields.io/badge/Download%20Latest%20Version-116849?style=for-the-badge" alt="Download Latest Version"></a>
+</p>
 
-<br>
+<p align="center">
+  <a href="https://github.com/sikarugir/Sikarugir/releases">All releases</a> ·
+  <a href="#install-creator">Installation</a> ·
+  <a href="#graphics-options">Graphics</a> ·
+  <a href="https://sikarugir.com/">Website</a>
+</p>
 
-> [!IMPORTANT]
-> This project is not a replacement for CrossOver or Whisky
+## Get started
 
-<br>
+Sikarugir is the successor to Wineskin. **Creator** builds a wrapper that keeps a Windows program, its dependencies and its settings together. You can then launch the program from Finder. Compatibility varies by app and graphics backend.
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gcenx)
-[![](https://dcbadge.limes.pink/api/server/https://discord.gg/NTrT4QUvVS?compact=true)](https://discord.gg/NTrT4QUvVS)
+This community repository indexes releases from Sikarugir-App in the [release index](RELEASES.md). It checks for updates every 15 minutes. The publisher hosts the binaries.
 
-<br>
+> [!TIP]
+> On the latest release page, choose **Download Creator-…tar.xz** in the release notes. The ZIP and TAR.GZ files under **Assets** contain this repository’s files, not the Creator app.
 
-> [!NOTE]
-> How to install using [homebrew](https://brew.sh/)
-> ```
-> brew upgrade
-> brew trust Sikarugir-App/sikarugir
-> brew install --cask Sikarugir-App/sikarugir/sikarugir
-> ```
->
-> Apple Silicon systems also require Rosetta2
-> ```
-> /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-> ```
-> 
-<br>
+## Install Creator
 
-[![How to Play PC Games on Mac with SIKARUGIR – Step-by-Step Guide](/images/IMG_0921.png)](http://www.youtube.com/watch?v=pCgYxRPIqjE&t=23s)
+### From a release
 
+1. Open the [latest Creator release](https://github.com/sikarugir/Sikarugir/releases/latest) and follow the download link to the publisher’s archive.
+2. Extract the archive and move **Creator.app** to **Applications**.
+3. Open Creator and create a separate wrapper for each Windows app. Use the app’s installer inside its wrapper so its files and settings stay together.
 
-<br>
+### With Homebrew
 
-> [!IMPORTANT]
-> DirectX support
-> - D3DMetal (toggle) 64Bit Direct3D 11 & 12 via Metal (Apple Silicon Macs).
-> - DXVK (toggle) DirectX 10 & 11 via Vulkan.
-> - CNC-DDRAW (default)
-> - D9VK (default) DirectX 8 & 9 via Vulkan. (Apple Silicon & macOS Tahoe)
-> - DXMT (default) DirectX 10 & DirectX 11 via Metal.
-> - WineD3D (default) Supports DirectX 7 and below.
->
-> <br>
->
-> Apples D3DMetal commonly refered to as GPTK is closed source and has a restrictive license\
-> it can not be used for commerial ports, that's not the case for all over renders.\
-> You can review the license for [D3DMetal-v4.0](/D3DMetal/4.0/License.pdf)
+If you use [Homebrew](https://brew.sh/), review the [publisher’s tap](https://github.com/Sikarugir-App/homebrew-sikarugir) before trusting it.
 
-<br>
+```sh
+brew trust Sikarugir-App/sikarugir
+brew install --cask Sikarugir-App/sikarugir/sikarugir
+```
 
-> [!CAUTION]
-> My Antivirus says it's a VIRUS!!!\
-> You need to contact your Antivirus/Anti-malware vendor to report these as false positives.\
-> This started once wine moved to using *Mingw-gcc* to compile PE binaries.
-> 
-> __See the following examples:__
-> - [CrossOver 19 and antivirus programs](https://www.codeweavers.com/support/forums/general/?t=27;msg=222870)
-> - [Windows Defender detects Occamy.c trojan in steam proton 5.0 folder](https://github.com/ValveSoftware/Proton/issues/3593)
+**Apple silicon** requires Rosetta 2. If it is missing, run the following command and review Apple’s prompts.
 
-<br>
+```sh
+/usr/sbin/softwareupdate --install-rosetta
+```
 
-## Components that fall under LGPL-2.1 license
-- `Configure.app` (modified version of  `Wineskin.app`)
+## Graphics options
 
-Sources can be found https://github.com/Sikarugir-App/Sikarugir-foss-sources
+Start with the wrapper defaults. If a game opens to a black screen or renders incorrectly, check which DirectX version it uses and try one change at a time.
 
-<br>
+| Windows graphics API | Backend | Notes |
+| --- | --- | --- |
+| DirectDraw | CNC-DDRAW | Default for DirectDraw |
+| DirectX 7 and earlier | WineD3D | Older Windows games |
+| DirectX 8 and 9 | D9VK | Vulkan on Apple silicon with macOS Tahoe |
+| DirectX 10 and 11 | DXMT or DXVK | Metal or Vulkan, respectively |
+| DirectX 11 and 12 | D3DMetal | 64-bit apps on Apple silicon |
 
-## Proprietary components
-_master wrappers Template-1.0/Wineskin-3.0.6-1 or greater_
-- `Sikarugir Launcher` (Running in wineskin compatibility mode)
-- `Creator.app` (v1.0.1 or greater)
+## Community website and support
 
-<br>
+Visit [**sikarugir.com**](https://sikarugir.com/) for setup guides and troubleshooting tips.
 
-## Credits
-- [VitorMM](https://github.com/vitor251093) for modernizing the [Wineskin Codebase](https://github.com/vitor251093/wineskin) & [ObjectiveC_Extension](https://github.com/vitor251093/ObjectiveC_Extension) & writting Sikarugir-App from the ground up.
-- [PaulTheTall](https://www.paulthetall.com/) for constant test data and finding bugs.
-- doh123 for creating [Wineskin](https://web.archive.org/web/20141218081028/http://wineskin.urgesoftware.com/tiki-index.php).
-- [Gcenx](https://github.com/Gcenx) for maintaining the Wine Engines & upstream Winehq packages.
+For a broken download link, [open an issue here](https://github.com/sikarugir/Sikarugir/issues) with the release name and URL. For wrapper troubleshooting, check the [upstream issue tracker](https://github.com/Sikarugir-App/Sikarugir/issues) for your app, macOS version and Mac model.
+
+## Credits and licensing
+
+Sikarugir builds on the work of doh123, [VitorMM](https://github.com/vitor251093), [PaulTheTall](https://www.paulthetall.com/) and [Gcenx](https://github.com/Gcenx). [Support upstream development](https://ko-fi.com/gcenx).
+
+- **Configure.app** is covered by LGPL-2.1. See the [component sources](https://github.com/Sikarugir-App/Sikarugir-foss-sources).
+- **Sikarugir Launcher** and **Creator.app 1.0.1 and later** are listed as proprietary by the [original project](https://github.com/Sikarugir-App/Sikarugir#proprietary-components).
+- **D3DMetal** has separate terms. Review the [included license](D3DMetal/4.0/License.pdf) before distributing a wrapper.
